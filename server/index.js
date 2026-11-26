@@ -6,6 +6,7 @@ import express from 'express'
 import { executeScript, getSession, initDatabase, openSession, resetSession } from './db.js'
 
 const PORT = Number(process.env.PORT || 3001)
+const HOST = process.env.HOST || '0.0.0.0'
 const MAX_SCRIPT_LENGTH = 100_000
 const distDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist')
 
@@ -54,7 +55,7 @@ app.use((err, req, res, next) => {
 
 try {
   const version = await initDatabase()
-  app.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, HOST, () => {
     console.log(`\n  MySQL ${version} połączony.`)
     console.log(`  API SQL Playground: http://localhost:${PORT}`)
     if (fs.existsSync(distDir)) {
