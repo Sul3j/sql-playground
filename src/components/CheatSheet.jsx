@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   BookOpen,
   Check,
@@ -15,9 +15,17 @@ import { EXAMPLE_GROUPS } from '../data/examples'
 import { isSelectTask, TASKS, TOPICS } from '../data/tasks'
 import { usePersistentJson } from '../hooks'
 
-function ExampleList({ onInsert, onRun }) {
+// Link z zewnątrz (np. z lekcji na szybkie-kursiki.pl): #/zadania/<temat> albo #/przyklady/<id grupy>
+function linkFromHash() {
+  const [kind, id] = window.location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent)
+  if (kind === 'zadania') return { tab: 'tasks', topic: TOPICS.some((t) => t.id === id) ? id : undefined }
+  if (kind === 'przyklady') return { tab: 'examples', group: EXAMPLE_GROUPS.find((g) => g.id === id)?.name }
+  return null
+}
+
+function ExampleList({ onInsert, onRun, initialGroup }) {
   const [query, setQuery] = useState('')
-  const [open, setOpen] = useState(() => new Set([EXAMPLE_GROUPS[1].name]))
+  const [open, setOpen] = useState(() => new Set([initialGroup || EXAMPLE_GROUPS[1].name]))
   const q = query.trim().toLowerCase()
   const groups = EXAMPLE_GROUPS.map((g) => ({
     ...g,
@@ -179,8 +187,8 @@ function TaskCard({ task, number, solved, feedback, onStart, onCheck, onMarkDone
   )
 }
 
-function TaskList({ onInsert, onCheck }) {
-  const [topic, setTopic] = useState(TOPICS[0].id)
+function TaskList({ onInsert, onCheck, initialTopic }) {
+  const [topic, setTopic] = useState(initialTopic || TOPICS[0].id)
   const [solved, setSolved] = usePersistentJson('sqlpg:solved', {})
   const [feedback, setFeedback] = useState({})
 
@@ -274,14 +282,33 @@ function TaskList({ onInsert, onCheck }) {
 }
 
 export default function CheatSheet({ onInsert, onRun, onCheck }) {
-  const [tab, setTab] = useState('examples')
+  const [link, setLink] = useState(linkFromHash)
+  const [linkKey, setLinkKey] = useState(0)
+  const [tab, setTab] = useState(() => link?.tab || 'examples')
+  const panelRef = useRef(null)
+
+  useEffect(() => {
+    const apply = (l) => {
+      if (window.location.hash) window.history.replaceState(null, '', window.location.pathname + window.location.search)
+      if (!l) return
+      setLink(l)
+      setTab(l.tab)
+      setLinkKey((k) => k + 1)
+      setTimeout(() => panelRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 100)
+    }
+    if (link) apply(link)
+    const onHash = () => apply(linkFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   const tabs = [
     { id: 'examples', label: 'Przykłady', icon: BookOpen },
     { id: 'tasks', label: 'Zadania', icon: GraduationCap },
   ]
 
   return (
-    <aside className="panel max-h-[40rem] lg:max-h-none">
+    <aside ref={panelRef} className="panel max-h-[40rem] lg:max-h-none">
       <div className="flex border-b border-zinc-200 dark:border-zinc-800">
         {tabs.map(({ id, label, icon: Icon }) => (
           <button
@@ -302,10 +329,10 @@ export default function CheatSheet({ onInsert, onRun, onCheck }) {
       <div className="min-h-0 flex-1 overflow-y-auto p-3">
         {/* Oba panele zostają zamontowane, żeby nie tracić stanu (wyszukiwanie, wyniki sprawdzania) */}
         <div hidden={tab !== 'examples'}>
-          <ExampleList onInsert={onInsert} onRun={onRun} />
+          <ExampleList key={`e${linkKey}`} onInsert={onInsert} onRun={onRun} initialGroup={link?.group} />
         </div>
         <div hidden={tab !== 'tasks'}>
-          <TaskList onInsert={onInsert} onCheck={onCheck} />
+          <TaskList key={`t${linkKey}`} onInsert={onInsert} onCheck={onCheck} initialTopic={link?.topic} />
         </div>
       </div>
     </aside>

@@ -1,4 +1,5 @@
-// Gotowe zapytania do kliknięcia (ściągawka), ułożone według działów egzaminu INF.03.
+// Gotowe zapytania do kliknięcia (ściągawka), ułożone według działów egzaminu INF.03 i kolejności kursu Bazy danych.
+// `id` grupy służy do linków z lekcji: #/przyklady/<id>.
 const ex = (title, sql) => ({ title, sql: sql.trim() })
 
 export const DEFAULT_QUERY = `-- Witaj w SQL Playground (MySQL)!
@@ -13,6 +14,7 @@ WHERE miasto = 'Warszawa';
 
 export const EXAMPLE_GROUPS = [
   {
+    id: 'struktura',
     name: 'Podgląd struktury bazy',
     items: [
       ex('Lista tabel (SHOW TABLES)', 'SHOW TABLES;'),
@@ -23,6 +25,7 @@ export const EXAMPLE_GROUPS = [
     ],
   },
   {
+    id: 'select',
     name: 'SELECT — podstawy',
     items: [
       ex('Wszystkie kolumny (*)', 'SELECT * FROM klienci;'),
@@ -57,6 +60,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'where',
     name: 'Filtrowanie (WHERE)',
     items: [
       ex('Równość (=)', "SELECT imie, nazwisko\nFROM klienci\nWHERE miasto = 'Kraków';"),
@@ -89,6 +93,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'order-by',
     name: 'Sortowanie (ORDER BY)',
     items: [
       ex('Rosnąco (ASC)', 'SELECT nazwisko, imie\nFROM klienci\nORDER BY nazwisko;'),
@@ -108,6 +113,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'tekst',
     name: 'Funkcje tekstowe',
     items: [
       ex('Łączenie (CONCAT)', "SELECT CONCAT(imie, ' ', nazwisko) AS klient\nFROM klienci;"),
@@ -130,6 +136,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'liczby',
     name: 'Funkcje liczbowe',
     items: [
       ex(
@@ -142,6 +149,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'daty',
     name: 'Funkcje daty i czasu',
     items: [
       ex('Dzisiejsza data i czas', 'SELECT NOW(), CURDATE(), CURTIME();'),
@@ -181,6 +189,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'warunkowe',
     name: 'Funkcje warunkowe',
     items: [
       ex('IF', "SELECT nazwa,\n       IF(stan_magazynowy > 0, 'dostępny', 'niedostępny') AS dostepnosc\nFROM produkty;"),
@@ -197,6 +206,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'grupowanie',
     name: 'Agregacja i grupowanie',
     items: [
       ex('Liczba wierszy (COUNT)', 'SELECT COUNT(*) AS liczba_klientow\nFROM klienci;'),
@@ -242,6 +252,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'join',
     name: 'Złączenia (JOIN)',
     items: [
       ex(
@@ -307,6 +318,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'podzapytania',
     name: 'Podzapytania',
     items: [
       ex('Droższe niż średnia', 'SELECT nazwa, cena\nFROM produkty\nWHERE cena > (SELECT AVG(cena) FROM produkty);'),
@@ -342,6 +354,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
+    id: 'union',
     name: 'Łączenie wyników (UNION)',
     items: [
       ex(
@@ -355,62 +368,7 @@ LIMIT 5 OFFSET 5;`,
     ],
   },
   {
-    name: 'Dodawanie danych (INSERT)',
-    items: [
-      ex(
-        'Jeden wiersz',
-        "-- id pomijamy — nada je AUTO_INCREMENT\nINSERT INTO klienci (imie, nazwisko, plec, email, miasto, data_rejestracji)\nVALUES ('Ola', 'Mazur', 'K', 'ola.m@example.pl', 'Lublin', CURDATE());",
-      ),
-      ex('Kilka wierszy naraz', "INSERT INTO kategorie (nazwa)\nVALUES ('Motoryzacja'), ('Muzyka'), ('Ogród zimowy');"),
-      ex(
-        'Wartość losowa (RAND)',
-        '-- ocena losowa od 1 do 5\nINSERT INTO opinie (produkt_id, klient_id, ocena, data_dodania)\nVALUES (13, 5, FLOOR(RAND() * 5 + 1), CURDATE());',
-      ),
-      ex(
-        'Data i czas bieżący',
-        "INSERT INTO promocje (nazwa, rabat_procent, data_od, data_do)\nVALUES ('Promocja tygodnia', 15, CURDATE(), CURDATE() + INTERVAL 7 DAY);",
-      ),
-      ex(
-        'INSERT … SELECT',
-        '-- wszystkie książki trafiają do promocji nr 5\nINSERT INTO produkty_promocje (produkt_id, promocja_id)\nSELECT id, 5 FROM produkty WHERE kategoria_id = 3;',
-      ),
-    ],
-  },
-  {
-    name: 'Zmiana danych (UPDATE)',
-    items: [
-      ex('Jeden wiersz', "UPDATE klienci\nSET telefon = '600700800'\nWHERE id = 2;"),
-      ex('Kilka kolumn', "UPDATE klienci\nSET miasto = 'Sopot', telefon = '600111222'\nWHERE email = 'zofia.kozlowska@example.pl';"),
-      ex('Podwyżka o 5%', 'UPDATE pracownicy\nSET pensja = pensja * 1.05\nWHERE stanowisko_id = 3;'),
-      ex('Zwiększenie o wartość', "UPDATE klienci\nSET punkty = punkty + 100\nWHERE miasto = 'Warszawa';"),
-      ex(
-        'Bieżąca data + IN',
-        "UPDATE zamowienia\nSET status = 'wysłane', data_wysylki = CURDATE()\nWHERE id IN (52, 53);",
-      ),
-      ex(
-        'UPDATE ze złączeniem',
-        "-- 10% taniej wszystkie książki (warunek na nazwie kategorii)\nUPDATE produkty p\nJOIN kategorie k ON k.id = p.kategoria_id\nSET p.cena = ROUND(p.cena * 0.9, 2)\nWHERE k.nazwa = 'Książki';",
-      ),
-      ex('Ustawienie NULL', 'UPDATE klienci\nSET telefon = NULL\nWHERE id = 1;'),
-    ],
-  },
-  {
-    name: 'Usuwanie danych (DELETE)',
-    items: [
-      ex('Jeden wiersz', 'DELETE FROM opinie\nWHERE id = 1;'),
-      ex('Z warunkiem', 'DELETE FROM opinie\nWHERE ocena = 1;'),
-      ex(
-        'Usuwanie kaskadowe',
-        '-- pozycje tego zamówienia usuną się same (ON DELETE CASCADE)\nDELETE FROM zamowienia\nWHERE id = 54;',
-      ),
-      ex(
-        'Z podzapytaniem',
-        '-- klienci bez zamówień\nDELETE FROM klienci\nWHERE id NOT IN (SELECT klient_id FROM zamowienia);',
-      ),
-      ex('Błąd klucza obcego', '-- klient 1 ma zamówienia — MySQL nie pozwoli go usunąć\nDELETE FROM klienci\nWHERE id = 1;'),
-    ],
-  },
-  {
+    id: 'ddl',
     name: 'Struktura tabel (CREATE / ALTER / DROP)',
     items: [
       ex(
@@ -465,6 +423,66 @@ DESCRIBE reklamacje;`,
     ],
   },
   {
+    id: 'insert',
+    name: 'Dodawanie danych (INSERT)',
+    items: [
+      ex(
+        'Jeden wiersz',
+        "-- id pomijamy — nada je AUTO_INCREMENT\nINSERT INTO klienci (imie, nazwisko, plec, email, miasto, data_rejestracji)\nVALUES ('Ola', 'Mazur', 'K', 'ola.m@example.pl', 'Lublin', CURDATE());",
+      ),
+      ex('Kilka wierszy naraz', "INSERT INTO kategorie (nazwa)\nVALUES ('Motoryzacja'), ('Muzyka'), ('Ogród zimowy');"),
+      ex(
+        'Wartość losowa (RAND)',
+        '-- ocena losowa od 1 do 5\nINSERT INTO opinie (produkt_id, klient_id, ocena, data_dodania)\nVALUES (13, 5, FLOOR(RAND() * 5 + 1), CURDATE());',
+      ),
+      ex(
+        'Data i czas bieżący',
+        "INSERT INTO promocje (nazwa, rabat_procent, data_od, data_do)\nVALUES ('Promocja tygodnia', 15, CURDATE(), CURDATE() + INTERVAL 7 DAY);",
+      ),
+      ex(
+        'INSERT … SELECT',
+        '-- wszystkie książki trafiają do promocji nr 5\nINSERT INTO produkty_promocje (produkt_id, promocja_id)\nSELECT id, 5 FROM produkty WHERE kategoria_id = 3;',
+      ),
+    ],
+  },
+  {
+    id: 'update',
+    name: 'Zmiana danych (UPDATE)',
+    items: [
+      ex('Jeden wiersz', "UPDATE klienci\nSET telefon = '600700800'\nWHERE id = 2;"),
+      ex('Kilka kolumn', "UPDATE klienci\nSET miasto = 'Sopot', telefon = '600111222'\nWHERE email = 'zofia.kozlowska@example.pl';"),
+      ex('Podwyżka o 5%', 'UPDATE pracownicy\nSET pensja = pensja * 1.05\nWHERE stanowisko_id = 3;'),
+      ex('Zwiększenie o wartość', "UPDATE klienci\nSET punkty = punkty + 100\nWHERE miasto = 'Warszawa';"),
+      ex(
+        'Bieżąca data + IN',
+        "UPDATE zamowienia\nSET status = 'wysłane', data_wysylki = CURDATE()\nWHERE id IN (52, 53);",
+      ),
+      ex(
+        'UPDATE ze złączeniem',
+        "-- 10% taniej wszystkie książki (warunek na nazwie kategorii)\nUPDATE produkty p\nJOIN kategorie k ON k.id = p.kategoria_id\nSET p.cena = ROUND(p.cena * 0.9, 2)\nWHERE k.nazwa = 'Książki';",
+      ),
+      ex('Ustawienie NULL', 'UPDATE klienci\nSET telefon = NULL\nWHERE id = 1;'),
+    ],
+  },
+  {
+    id: 'delete',
+    name: 'Usuwanie danych (DELETE)',
+    items: [
+      ex('Jeden wiersz', 'DELETE FROM opinie\nWHERE id = 1;'),
+      ex('Z warunkiem', 'DELETE FROM opinie\nWHERE ocena = 1;'),
+      ex(
+        'Usuwanie kaskadowe',
+        '-- pozycje tego zamówienia usuną się same (ON DELETE CASCADE)\nDELETE FROM zamowienia\nWHERE id = 54;',
+      ),
+      ex(
+        'Z podzapytaniem',
+        '-- klienci bez zamówień\nDELETE FROM klienci\nWHERE id NOT IN (SELECT klient_id FROM zamowienia);',
+      ),
+      ex('Błąd klucza obcego', '-- klient 1 ma zamówienia — MySQL nie pozwoli go usunąć\nDELETE FROM klienci\nWHERE id = 1;'),
+    ],
+  },
+  {
+    id: 'uzytkownicy',
     name: 'Użytkownicy i uprawnienia',
     items: [
       ex('Utwórz użytkownika', "CREATE USER 'anna'@'localhost' IDENTIFIED BY 'Anna123!';"),

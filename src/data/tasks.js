@@ -13,8 +13,8 @@ export const TOPICS = [
   { id: 'group', label: 'Grupowanie' },
   { id: 'join', label: 'Złączenia' },
   { id: 'subquery', label: 'Podzapytania' },
-  { id: 'modify', label: 'INSERT / UPDATE / DELETE' },
   { id: 'ddl', label: 'Struktura tabel' },
+  { id: 'modify', label: 'INSERT / UPDATE / DELETE' },
   { id: 'users', label: 'Użytkownicy i prawa' },
 ]
 

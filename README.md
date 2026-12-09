@@ -85,6 +85,12 @@ na swoich komputerach. Jeśli się nie łączą, zezwól programowi Node.js na r
   Każdy uczeń widzi tylko swoje konta — dwóch uczniów może mieć jednocześnie konto `'anna'@'localhost'`.
 - **Jasny / ciemny motyw**.
 
+### Linki do działów
+
+`#/zadania/<temat>` otwiera zakładkę Zadania na danym temacie (`select`, `functions`, `group`, `join`, `subquery`, `ddl`, `modify`, `users`),
+`#/przyklady/<id grupy>` rozwija grupę przykładów (`id` w `src/data/examples.js`). Kolejność tematów i grup odpowiada kursowi
+Bazy danych na szybkie-kursiki.pl (DDL przed INSERT/UPDATE/DELETE); linki są w lekcjach (`main_app/tool_links.py`).
+
 ## Bezpieczeństwo i ograniczenia
 
 - Każdy uczeń łączy się jako osobny użytkownik MySQL z uprawnieniami **wyłącznie do swojej bazy** —
