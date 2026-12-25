@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Database, Moon, RotateCcw, Sun } from 'lucide-react'
+import { account } from '../konto'
 
 function ResetButton({ onReset, disabled }) {
   const [confirming, setConfirming] = useState(false)
@@ -35,7 +36,19 @@ function ResetButton({ onReset, disabled }) {
   )
 }
 
-export default function Header({ theme, onToggleTheme, onReset, status, busy, notice }) {
+function AccountButton({ getCode }) {
+  const ref = useRef(null)
+  const getCodeRef = useRef(getCode)
+  getCodeRef.current = getCode
+  useEffect(() => {
+    const el = ref.current
+    el.connect(account, () => getCodeRef.current())
+    return () => el.disconnect()
+  }, [])
+  return <sk-konto ref={ref} class="text-zinc-600 dark:text-zinc-300" />
+}
+
+export default function Header({ theme, onToggleTheme, onReset, status, busy, notice, getCode }) {
   return (
     <header className="flex flex-wrap items-center gap-3 border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
       <div className="flex items-center gap-2.5">
@@ -48,7 +61,8 @@ export default function Header({ theme, onToggleTheme, onReset, status, busy, no
         </div>
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center gap-2">
+        <AccountButton getCode={getCode} />
         {notice && (
           <span className="hidden rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800 sm:inline dark:bg-emerald-900/50 dark:text-emerald-300">
             {notice}

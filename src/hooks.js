@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react'
+import { account } from './konto'
 
-function readStorage(key, fallback) {
+/** Klucze ucznia mają przedrostek jego konta; klucze gościa są takie jak zawsze. */
+export const scopedKey = (key) => account.scope + key
+/** Po wylogowaniu nie zapisujemy już nic pod kluczem poprzedniego konta. */
+const isCurrent = (key) => !key.startsWith('sk:acc:') || (account.scope !== '' && key.startsWith(account.scope))
+
+export function readStorage(key, fallback) {
   try {
     const value = localStorage.getItem(key)
     return value ?? fallback
@@ -9,7 +15,8 @@ function readStorage(key, fallback) {
   }
 }
 
-function writeStorage(key, value) {
+export function writeStorage(key, value) {
+  if (!isCurrent(key)) return
   try {
     localStorage.setItem(key, value)
   } catch {
@@ -17,13 +24,15 @@ function writeStorage(key, value) {
   }
 }
 
-export function usePersistentState(key, fallback) {
+export function usePersistentState(name, fallback) {
+  const [key] = useState(() => scopedKey(name))
   const [value, setValue] = useState(() => readStorage(key, fallback))
   useEffect(() => writeStorage(key, value), [key, value])
   return [value, setValue]
 }
 
-export function usePersistentJson(key, fallback) {
+export function usePersistentJson(name, fallback) {
+  const [key] = useState(() => scopedKey(name))
   const [value, setValue] = useState(() => {
     try {
       return JSON.parse(readStorage(key, '')) ?? fallback

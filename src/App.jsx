@@ -10,6 +10,9 @@ import { DEFAULT_QUERY } from './data/examples'
 import { isSelectTask } from './data/tasks'
 import { compareResults, evaluateVerify } from './data/checkTask'
 import { usePersistentState, useTheme } from './hooks'
+import { account } from './konto'
+
+const isNetwork = (items) => items.some((i) => i.network)
 
 export default function App() {
   const { status, loadError, schema, version, busy, execute, querySilently, previewTable, reset } = useDatabase()
@@ -18,6 +21,15 @@ export default function App() {
   const [result, setResult] = useState(null)
   const [notice, setNotice] = useState(null)
   const editorRef = useRef(null)
+  const codeRef = useRef(code)
+  codeRef.current = code
+
+  // Zapytanie, które uczeń pisał, zanim kliknął „Zaloguj się”
+  useEffect(() => {
+    if (!account.state.login) return
+    const carried = account.takeCarry()
+    if (typeof carried === 'string' && carried !== DEFAULT_QUERY) setCode(carried)
+  }, [setCode])
 
   useEffect(() => {
     if (!notice) return
@@ -57,9 +69,10 @@ export default function App() {
         const mine = await execute(code)
         setResult(mine)
         const expected = await querySilently(task.solution)
-        return compareResults(task.solution, expected, mine.items)
+        return { ...compareResults(task.solution, expected, mine.items), network: isNetwork(mine.items) || isNetwork(expected) }
       }
-      return evaluateVerify(task.verify, await querySilently(task.verify.sql))
+      const items = await querySilently(task.verify.sql)
+      return { ...evaluateVerify(task.verify, items), network: isNetwork(items) }
     },
     [code, execute, querySilently],
   )
@@ -83,6 +96,7 @@ export default function App() {
         status={status}
         busy={busy}
         notice={notice}
+        getCode={() => codeRef.current}
       />
 
       {status === 'error' ? (
