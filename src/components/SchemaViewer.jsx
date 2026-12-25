@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { ChevronRight, Database, Eye, KeyRound, Link2, Table2, View } from 'lucide-react'
+import { ChevronRight, Database, Eye, KeyRound, Link2, Map, Table2, View } from 'lucide-react'
+import SchemaDiagram from './SchemaDiagram'
 
 function ColumnRow({ column }) {
   return (
@@ -82,12 +83,22 @@ function TableItem({ table, onPreview, defaultOpen }) {
 }
 
 export default function SchemaViewer({ schema, onPreview, version }) {
+  const [diagramOpen, setDiagramOpen] = useState(false)
+
   return (
     <aside className="panel max-h-96 lg:max-h-none">
       <div className="panel-header">
         <Database className="h-4 w-4" />
         Struktura bazy
+        <button
+          onClick={() => setDiagramOpen(true)}
+          className="ml-auto rounded-md p-1 text-zinc-400 transition-colors hover:bg-emerald-100 hover:text-emerald-700 dark:hover:bg-emerald-900/40 dark:hover:text-emerald-300"
+          title="Pokaż diagram relacji"
+        >
+          <Map className="h-4 w-4" />
+        </button>
       </div>
+      <SchemaDiagram open={diagramOpen} onClose={() => setDiagramOpen(false)} />
       <div className="min-h-0 flex-1 overflow-y-auto p-2">
         {schema.length === 0 ? (
           <p className="p-3 text-sm text-zinc-500">Baza nie zawiera żadnych tabel.</p>
