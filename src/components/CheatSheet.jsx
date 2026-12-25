@@ -14,6 +14,7 @@ import {
 import { EXAMPLE_GROUPS } from '../data/examples'
 import { isSelectTask, TASKS, TOPICS } from '../data/tasks'
 import { usePersistentJson } from '../hooks'
+import { account, useAccount } from '../konto'
 
 // Link z zewnątrz (np. z lekcji na szybkie-kursiki.pl): #/zadania/<temat> albo #/przyklady/<id grupy>
 function linkFromHash() {
@@ -189,7 +190,13 @@ function TaskCard({ task, number, solved, feedback, onStart, onCheck, onMarkDone
 
 function TaskList({ onInsert, onCheck, initialTopic }) {
   const [topic, setTopic] = useState(initialTopic || TOPICS[0].id)
-  const [solved, setSolved] = usePersistentJson('sqlpg:solved', {})
+  const { login, tasks } = useAccount()
+  const [guestSolved, setSolved] = usePersistentJson('sqlpg:solved', {})
+  // Zalogowany uczeń widzi postępy ze swojego konta, gość te z przeglądarki
+  const solved = useMemo(
+    () => (login ? Object.fromEntries(Object.entries(tasks).map(([id, t]) => [id, t.status === 'completed'])) : guestSolved),
+    [login, tasks, guestSolved],
+  )
   const [feedback, setFeedback] = useState({})
 
   const numbered = useMemo(() => {
@@ -203,7 +210,9 @@ function TaskList({ onInsert, onCheck, initialTopic }) {
     setFeedback((f) => ({ ...f, [task.id]: { pending: true } }))
     const result = await onCheck(task)
     setFeedback((f) => ({ ...f, [task.id]: result }))
-    if (result.ok) setSolved((s) => ({ ...s, [task.id]: true }))
+    if (login) {
+      if (!result.network) account.report({ task: task.id, status: result.ok ? 'completed' : 'attempted', score: result.ok ? 1 : 0, maxScore: 1 })
+    } else if (result.ok) setSolved((s) => ({ ...s, [task.id]: true }))
   }
 
   const start = (task, number) => {
@@ -259,13 +268,15 @@ function TaskList({ onInsert, onCheck, initialTopic }) {
             feedback={feedback[task.id]}
             onStart={start}
             onCheck={check}
-            onMarkDone={(t) => setSolved((s) => ({ ...s, [t.id]: true }))}
+            onMarkDone={(t) =>
+              login ? account.report({ task: t.id, score: 1, maxScore: 1, check: 'self' }) : setSolved((s) => ({ ...s, [t.id]: true }))
+            }
             onInsert={onInsert}
           />
         ))}
       </ol>
 
-      {solvedCount > 0 && (
+      {solvedCount > 0 && !login && (
         <button
           type="button"
           onClick={() => {

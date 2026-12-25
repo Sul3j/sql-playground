@@ -1,22 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { readStorage, scopedKey, writeStorage } from '../hooks'
 
 const SESSION_KEY = 'sqlpg:session'
-
-function readSessionId() {
-  try {
-    return localStorage.getItem(SESSION_KEY)
-  } catch {
-    return null
-  }
-}
-
-function saveSessionId(id) {
-  try {
-    localStorage.setItem(SESSION_KEY, id)
-  } catch {
-    // brak localStorage — po odświeżeniu uczeń dostanie nową bazę
-  }
-}
 
 async function api(path, body) {
   let res
@@ -42,7 +27,9 @@ async function api(path, body) {
 const displayIdent = (name) => (/^[A-Za-z_]\w*$/.test(name) ? name : `\`${name.replace(/`/g, '``')}\``)
 
 export function useDatabase() {
-  const sessionRef = useRef(readSessionId())
+  const [sessionKey] = useState(() => scopedKey(SESSION_KEY)) // osobna baza dla każdego konta
+  const sessionRef = useRef(null)
+  sessionRef.current ??= readStorage(sessionKey, null)
   const [status, setStatus] = useState('loading') // loading | ready | error
   const [loadError, setLoadError] = useState(null)
   const [schema, setSchema] = useState([])
@@ -52,10 +39,10 @@ export function useDatabase() {
   const openSession = useCallback(async () => {
     const data = await api('session', { sessionId: sessionRef.current })
     sessionRef.current = data.sessionId
-    saveSessionId(data.sessionId)
+    writeStorage(sessionKey, data.sessionId)
     setSchema(data.schema)
     setVersion(data.version)
-  }, [])
+  }, [sessionKey])
 
   useEffect(() => {
     openSession()
